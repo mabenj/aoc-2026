@@ -1,8 +1,16 @@
 import { existsSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
-import { DAYS, YEAR, fetchInput, puzzleUrl, submit } from "../lib/aoc.ts";
 import {
+    DAYS,
+    YEAR,
+    fetchInput,
+    fetchSolved,
+    puzzleUrl,
+    submit,
+} from "../lib/aoc.ts";
+import {
+    type Answers,
     knownWrong,
     loadAnswers,
     record,
@@ -111,9 +119,17 @@ async function runReal() {
 
     const parts = await loadParts(day);
     const results: Result[] = [];
+    for (const p of [1, 2] as const) results.push(await run(parts[p - 1], input));
+
+    const unsolved = () =>
+        ([1, 2] as const).find((p) => !answers[day]?.[p]?.answer);
+    const pending = unsolved();
+    if (pending && results[pending - 1]?.answer !== undefined) {
+        await syncSolved(answers, results);
+    }
+
     for (const p of [1, 2] as const) {
-        const result = await run(parts[p - 1], input);
-        results.push(result);
+        const result = results[p - 1]!;
         const accepted = answers[day]?.[p]?.answer;
         let note = "";
         if (accepted && result.answer !== undefined) {
@@ -125,7 +141,7 @@ async function runReal() {
         print(p, result, note);
     }
 
-    const part = ([1, 2] as const).find((p) => !answers[day]?.[p]?.answer);
+    const part = unsolved();
     const result = part && results[part - 1];
     if (!part || !result || result.answer === undefined) return;
 
@@ -160,6 +176,31 @@ async function runReal() {
     }
     await saveAnswers(answers);
     await updateReadme(answers);
+}
+
+/** Records answers already accepted on adventofcode.com but missing locally. */
+async function syncSolved(answers: Answers, results: Result[]) {
+    let solved: string[];
+    try {
+        solved = await fetchSolved(day);
+    } catch (e) {
+        console.error(`Could not check solved parts: ${(e as Error).message}`);
+        return;
+    }
+    let changed = false;
+    solved.forEach((answer, i) => {
+        const p = (i + 1) as 1 | 2;
+        const rec = record(answers, day, p);
+        if (rec.answer) return;
+        rec.answer = answer;
+        if (results[i]?.answer === answer) rec.ms = results[i].ms;
+        console.log(`Part ${p} already solved on AoC: ${answer}`);
+        changed = true;
+    });
+    if (changed) {
+        await saveAnswers(answers);
+        await updateReadme(answers);
+    }
 }
 
 function print(part: 1 | 2, result: Result, note: string) {

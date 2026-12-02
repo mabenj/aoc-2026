@@ -13,7 +13,9 @@ export type Verdict =
     | { kind: "wrong-level" };
 
 async function request(day: number, path: string, init: RequestInit = {}) {
-    const session = process.env.AOC_SESSION;
+    const session = process.env.AOC_SESSION?.trim()
+        .replace(/^["']|["']$/g, "")
+        .replace(/^session=/, "");
     if (!session) {
         throw new Error("AOC_SESSION is not set (copy .env.example to .env)");
     }
@@ -32,6 +34,13 @@ async function request(day: number, path: string, init: RequestInit = {}) {
 }
 
 export const fetchInput = (day: number) => request(day, "/input");
+
+/** Answers AoC has already accepted for this day, in part order. */
+export async function fetchSolved(day: number): Promise<string[]> {
+    const html = await request(day, "");
+    return [...html.matchAll(/Your puzzle answer was <code>([^<]*)<\/code>/g)]
+        .map((m) => m[1]!);
+}
 
 export async function submit(
     day: number,

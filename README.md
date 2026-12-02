@@ -3,7 +3,7 @@
 <!-- stars:start -->
 | 2026 | Part 1 | Part 2 | |
 | :--- | :--- | :--- | :--- |
-| Day 1 |  |  | [puzzle](https://adventofcode.com/2026/day/1) |
+| [Day 1](days/01/solution.ts) | ⭐ (3ms) | ⭐ (2ms) | [puzzle](https://adventofcode.com/2026/day/1) |
 | Day 2 |  |  | [puzzle](https://adventofcode.com/2026/day/2) |
 | Day 3 |  |  | [puzzle](https://adventofcode.com/2026/day/3) |
 | Day 4 |  |  | [puzzle](https://adventofcode.com/2026/day/4) |
