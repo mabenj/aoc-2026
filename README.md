@@ -5,7 +5,7 @@
 | :--- | :--- | :--- | :--- |
 | [Day 1](days/01/solution.ts) | ⭐ (3ms) | ⭐ (2ms) | [puzzle](https://adventofcode.com/2026/day/1) |
 | [Day 2](days/02/solution.ts) | ⭐ (1ms) |  | [puzzle](https://adventofcode.com/2026/day/2) |
-| Day 3 |  |  | [puzzle](https://adventofcode.com/2026/day/3) |
+| [Day 3](days/03/solution.ts) | ⭐ (5ms) |  | [puzzle](https://adventofcode.com/2026/day/3) |
 | Day 4 |  |  | [puzzle](https://adventofcode.com/2026/day/4) |
 | Day 5 |  |  | [puzzle](https://adventofcode.com/2026/day/5) |
 | Day 6 |  |  | [puzzle](https://adventofcode.com/2026/day/6) |
