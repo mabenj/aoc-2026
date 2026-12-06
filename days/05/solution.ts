@@ -1,25 +1,58 @@
 import { memoize, sum } from "../../lib/utils";
 
 export function part1(input: string) {
+    ButtonOperations.FourDigits = false;
     const buttons = input.split(" ").map(ButtonOperations.parse);
     const numbers = new Set([0]);
 
-    for (const button1 of buttons) {
-        for (const button2 of buttons) {
-            for (const button3 of buttons) {
-                const result = button3.operation(
-                    button2.operation(button1.operation(0)),
-                );
-                numbers.add(result);
-            }
+    for (const permutation of permutationsWithRepetitions(buttons, 3)) {
+        let display = 0;
+        for (const button of permutation) {
+            display = button.operation(display);
         }
+        numbers.add(display);
     }
 
     return sum([...numbers]);
 }
 
 export function part2(input: string) {
-    return undefined;
+    ButtonOperations.FourDigits = true;
+    const buttons = input.split(" ").map(ButtonOperations.parse);
+    const numbers = new Set([0]);
+
+    for (let n = 1; n <= buttons.length; n++) {
+        for (const permutation of permutationsWithRepetitions(buttons, n)) {
+            let display = 0;
+            for (const button of permutation) {
+                display = button.operation(display);
+            }
+            numbers.add(display);
+        }
+    }
+
+    return sum([...numbers]);
+}
+
+function permutationsWithRepetitions(buttons: ButtonOperation[], n: number) {
+    const result: ButtonOperation[][] = [];
+    const current: ButtonOperation[] = [];
+
+    const backtrack = () => {
+        if (current.length === n) {
+            result.push([...current]);
+            return;
+        }
+
+        for (const button of buttons) {
+            current.push(button);
+            backtrack();
+            current.pop();
+        }
+    };
+
+    backtrack();
+    return result;
 }
 
 type ButtonOperation = {
@@ -28,6 +61,8 @@ type ButtonOperation = {
 };
 
 class ButtonOperations {
+    public static FourDigits = false;
+
     static parse(button: string): ButtonOperation {
         const operation =
             ButtonOperations.tryParseAppend(button) ??
@@ -52,7 +87,13 @@ class ButtonOperations {
         const digits = matches[1];
         return {
             type: "append",
-            operation: memoize((display) => Number(`${display}${digits}`)),
+            operation: memoize((display) => {
+                const result = Number(`${display}${digits}`);
+                if (ButtonOperations.FourDigits && result > 9999) {
+                    return display;
+                }
+                return result;
+            }),
         };
     }
 
@@ -65,7 +106,13 @@ class ButtonOperations {
         const factor = Number(matches[1]);
         return {
             type: "multiply",
-            operation: memoize((display) => display * factor),
+            operation: memoize((display) => {
+                const result = display * factor;
+                if (ButtonOperations.FourDigits && result > 9999) {
+                    return display;
+                }
+                return result;
+            }),
         };
     }
 
@@ -91,11 +138,15 @@ class ButtonOperations {
         const [, searchValue, replaceValue] = matches;
         return {
             type: "replace",
-            operation: memoize((display) =>
-                Number(
+            operation: memoize((display) => {
+                const result = Number(
                     display.toString().replaceAll(searchValue, replaceValue),
-                ),
-            ),
+                );
+                if (ButtonOperations.FourDigits && result > 9999) {
+                    return display;
+                }
+                return result;
+            }),
         };
     }
 
@@ -106,7 +157,13 @@ class ButtonOperations {
         }
         return {
             type: "octal",
-            operation: memoize((display) => Number(display.toString(8))),
+            operation: memoize((display) => {
+                const result = Number(display.toString(8));
+                if (ButtonOperations.FourDigits && result > 9999) {
+                    return display;
+                }
+                return result;
+            }),
         };
     }
 
