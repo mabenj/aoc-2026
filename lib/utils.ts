@@ -3,9 +3,9 @@ export const ints = (s: string) => (s.match(/-?\d+/g) ?? []).map(Number);
 
 export const sum = (xs: number[]) => xs.reduce((a, b) => a + b, 0);
 
-export const lines = (input: string) => input.split("\n");
+export const toLines = (input: string) => input.split("\n");
 
-export const toGrid = (input: string) => lines(input).map((l) => [...l]);
+export const toGrid = (input: string) => toLines(input).map((l) => [...l]);
 
 export function objectKeys<T extends object>(value: T) {
     if (!value) {

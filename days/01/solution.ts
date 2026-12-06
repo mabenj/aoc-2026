@@ -1,13 +1,13 @@
-import { lines, objectKeys } from "../../lib/utils";
+import { toLines, objectKeys } from "../../lib/utils";
 
 export function part1(input: string) {
-    const [first, second, third] = getIdsSorted(lines(input).map(Number));
+    const [first, second, third] = getIdsSorted(toLines(input).map(Number));
     return first * second * third;
 }
 
 export function part2(input: string) {
     const [thirdLast, secondLast, last] = getIdsSorted(
-        lines(input).map(Number),
+        toLines(input).map(Number),
     ).slice(-3);
     return thirdLast * secondLast * last;
 }
