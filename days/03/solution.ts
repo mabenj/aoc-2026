@@ -1,10 +1,5 @@
 import { toGrid } from "../../lib/utils";
 
-type Point = { x: number; y: number };
-type Square = {
-    topLeft: Point;
-    size: number;
-};
 type Vector = {
     dx: number;
     dy: number;
@@ -13,14 +8,14 @@ type Vector = {
 export function part1(input: string) {
     const grid = toGrid(input);
 
-    const squares = [] as Square[];
+    let count = 0;
     for (let row = 0; row < grid.length; row++) {
         for (let column = 0; column < grid[row].length; column++) {
-            squares.push(...getAlignedSquares(grid, { x: column, y: row }));
+            count += countSquaresAligned(grid, { dx: column, dy: row });
         }
     }
 
-    return squares.length;
+    return count;
 }
 
 export function part2(input: string) {
@@ -29,40 +24,40 @@ export function part2(input: string) {
     let count = 0;
     for (let row = 0; row < grid.length; row++) {
         for (let column = 0; column < grid[row].length; column++) {
-            count += countSquares(grid, { x: column, y: row });
+            count += countSquaresRotated(grid, { dx: column, dy: row });
         }
     }
     return count;
 }
 
-function getAlignedSquares(grid: string[][], point: Point) {
-    const { x, y } = point;
-    const topLeft = grid[y][x];
+function countSquaresAligned(grid: string[][], start: Vector) {
+    const { dx, dy } = start;
+    const topLeft = grid[dy][dx];
     if (topLeft !== "#") {
-        return [];
+        return 0;
     }
     const height = grid.length;
     const width = grid[0].length;
 
-    const squares = [] as Square[];
+    let count = 0;
     let size = 1;
-    while (x + size < width && y + size < height) {
-        const topRight = grid[y][x + size];
-        const bottomRight = grid[y + size][x + size];
-        const bottomLeft = grid[y + size][x];
+    while (dx + size < width && dy + size < height) {
+        const topRight = grid[dy][dx + size];
+        const bottomRight = grid[dy + size][dx + size];
+        const bottomLeft = grid[dy + size][dx];
 
         if (topRight === "#" && bottomRight === "#" && bottomLeft === "#") {
-            squares.push({ topLeft: point, size });
+            count++;
         }
 
         size++;
     }
 
-    return squares;
+    return count;
 }
 
-function countSquares(grid: string[][], point: Point) {
-    const { x, y } = point;
+function countSquaresRotated(grid: string[][], start: Vector) {
+    const { dx: x, dy: y } = start;
     if (grid[y][x] !== "#") {
         return 0;
     }
