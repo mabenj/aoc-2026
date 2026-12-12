@@ -61,3 +61,26 @@ export function memoize<R, T extends (...args: any[]) => R>(f: T): T {
 
     return g as T;
 }
+
+export function bfs<T>(graph: Map<T, T[]>, start: T, end: T): number {
+    const visited = new Set([start]);
+    const queue: { node: T; distance: number }[] = [
+        { node: start, distance: 0 },
+    ];
+
+    while (queue.length > 0) {
+        const { node, distance } = queue.shift()!;
+        if (node === end) {
+            return distance;
+        }
+        const neighbors = graph.get(node)!;
+        for (const neighbor of neighbors) {
+            if (visited.has(neighbor)) {
+                continue;
+            }
+            visited.add(neighbor);
+            queue.push({ node: neighbor, distance: distance + 1 });
+        }
+    }
+    return Infinity;
+}
