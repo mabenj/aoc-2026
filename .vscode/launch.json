@@ -1,0 +1,29 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Debug day (example)",
+            "type": "bun",
+            "request": "launch",
+            "program": "${workspaceFolder}/scripts/day.ts",
+            "args": ["${input:day}", "--example"],
+            "cwd": "${workspaceFolder}"
+        },
+        {
+            "name": "Debug day (real input)",
+            "type": "bun",
+            "request": "launch",
+            "program": "${workspaceFolder}/scripts/day.ts",
+            "args": ["${input:day}"],
+            "cwd": "${workspaceFolder}"
+        }
+    ],
+    "inputs": [
+        {
+            "id": "day",
+            "type": "promptString",
+            "description": "Day number",
+            "default": "7"
+        }
+    ]
+}
